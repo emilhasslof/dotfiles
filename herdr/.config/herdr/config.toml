@@ -1,0 +1,88 @@
+# herdr — terminal workspace manager for coding agents.
+# Full reference: `herdr --default-config`, or https://herdr.dev/docs/config-reference/
+#
+# Only runtime state lives beside this file (herdr.sock, *.log, session.json);
+# stow links config.toml in, herdr writes the rest. See .gitignore.
+
+onboarding = false
+
+[theme]
+name = "nord"
+auto_switch = false
+
+[ui.toast]
+delivery = "system"
+
+[ui.sound]
+enabled = true
+
+# ---------------------------------------------------------------------------
+# Keybindings — kept as close to ~/.config/tmux/tmux.conf as herdr allows.
+#
+# Where herdr's default and the tmux key differ, BOTH are bound (arrays) so the
+# herdr default keeps working; only `prefix` and `resize_mode` are true
+# overrides, because herdr allows exactly one prefix and tmux wants prefix+r.
+#
+# Note on split naming: herdr's "vertical"/"horizontal" are the opposite of
+# tmux's -v/-h. herdr split_vertical = new pane to the RIGHT (tmux `%`),
+# split_horizontal = new pane BELOW (tmux `"`). The bindings below are paired
+# by resulting direction, not by name.
+# ---------------------------------------------------------------------------
+[keys]
+# tmux: set -g prefix C-j  (herdr takes a single prefix, so this is an override)
+prefix = "ctrl+j"
+
+# tmux: bind r source-file ...  (herdr's default prefix+r is moved to prefix+C-r)
+reload_config = ["prefix+shift+r", "prefix+r"]
+resize_mode = "prefix+ctrl+r"
+
+# tmux: bind % split-window -h   -> new pane to the right
+split_vertical = ["prefix+v", "prefix+%"]
+# tmux: bind '"' split-window -v -> new pane below
+split_horizontal = ["prefix+minus", 'prefix+"']
+
+# tmux: bind d detach-client (default)
+detach = ["prefix+q", "prefix+d"]
+# tmux: bind , rename-window (default) — herdr tab == tmux window
+rename_tab = ["prefix+shift+t", "prefix+comma"]
+# tmux: bind & kill-window (default)
+close_tab = ["prefix+shift+x", "prefix+ampersand"]
+# tmux: bind $ rename-session (default) — herdr workspace ~= tmux session
+rename_workspace = ["prefix+shift+w", "prefix+$"]
+# tmux: bind ; last-pane (default) — unset in herdr
+last_pane = "prefix+semicolon"
+
+# Already identical to tmux; listed so `herdr config check` sees the whole set
+# and reports any collision introduced above.
+new_tab = "prefix+c"            # tmux: bind c new-window
+close_pane = "prefix+x"         # tmux: x kill-pane
+zoom = "prefix+z"               # tmux: z resize-pane -Z
+# Deliberate divergence from tmux: prefix+n/p cycle WORKSPACES (spaces), not
+# tabs, because workspaces are the per-project unit here. Tab cycling keeps the
+# ctrl+ convention used for resize_mode above; prefix+1..9 still jumps directly.
+next_workspace = "prefix+n"
+previous_workspace = "prefix+p"
+next_tab = "prefix+ctrl+n"
+previous_tab = "prefix+ctrl+p"
+switch_tab = "prefix+1..9"      # tmux: 1..9 select-window
+copy_mode = "prefix+["          # tmux: [ copy-mode
+workspace_picker = "prefix+w"   # tmux: w choose-tree
+help = "prefix+?"               # tmux: ? list-keys
+focus_pane_left = "prefix+h"    # tmux: bind h select-pane -L
+focus_pane_down = "prefix+j"    # tmux: bind j select-pane -D
+focus_pane_up = "prefix+k"      # tmux: bind k select-pane -U
+focus_pane_right = "prefix+l"   # tmux: bind l select-pane -R
+
+
+# Agent rows: pane title first, tab underneath. Styled to match the Spaces
+# panel — Nord snow-storm white on top, aurora purple below. `dim = false` is
+# the important part: herdr dims agent rows by default, which is what made
+# these grey. Omitted style fields inherit, so dim must be turned off by name.
+[ui.sidebar.agents]
+rows = [
+	["state_icon", { token = "terminal_title_stripped", fg = "#ECEFF4", bold = true, dim = false }],
+	[{ token = "tab", fg = "#B48EAD", dim = false }]
+]
+
+[ui]
+status_indicators = "symbols"

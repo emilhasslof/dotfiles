@@ -7,7 +7,7 @@
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PACKAGES=(bash tmux starship ghostty git bin nvim lazygit btop)
+PACKAGES=(bash tmux starship ghostty git bin nvim lazygit btop herdr)
 
 # --- detect package manager -------------------------------------------------
 if   command -v pacman  >/dev/null; then PM=pacman
@@ -22,7 +22,22 @@ aptin() { sudo apt-get install -y "$@"; }
 brewin() { brew install "$@"; }
 have()  { command -v "$1" >/dev/null 2>&1; }
 
+# The fish package is linked ONLY on machines that already have fish installed.
+# bootstrap never installs fish, so a bash-only box is left completely untouched.
+if have fish; then
+  PACKAGES+=(fish)
+  echo "==> fish detected: will stow the fish package too"
+else
+  echo "==> fish not installed: skipping the fish package"
+fi
+
 mkdir -p "$HOME/.local/bin"
+
+# herdr writes runtime state (herdr.sock, *.log, session.json) into
+# ~/.config/herdr. Create the dir up front so stow links config.toml *into* it
+# instead of folding the whole directory into one symlink at the repo — which
+# would make herdr drop its sockets and logs inside this git tree.
+mkdir -p "$HOME/.config/herdr"
 
 # ---------------------------------------------------------------------------
 # 1. Packages available in both distros' repos under (mostly) the same name
@@ -98,7 +113,10 @@ done
 
 for pkg in "${PACKAGES[@]}"; do
   [ -d "$pkg" ] || continue
-  if stow -v -t "$HOME" "$pkg"; then
+  # --no-folding for herdr: never let a whole dir become one symlink (see above).
+  _stow_opts=(-v -t "$HOME")
+  if [ "$pkg" = herdr ]; then _stow_opts+=(--no-folding); fi
+  if stow "${_stow_opts[@]}" "$pkg"; then
     echo "   linked: $pkg"
   else
     echo "!! stow conflict on '$pkg' — a real file already exists at the target."
