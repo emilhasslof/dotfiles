@@ -71,3 +71,13 @@ fi
 if [[ -f "$HOME/.zshrc.local" ]]; then
   source "$HOME/.zshrc.local"
 fi
+
+# Auto-attach to tmux (set DOTFILES_NO_TMUX=1 to skip, e.g. when testing)
+if [[ -z "${DOTFILES_NO_TMUX:-}" ]] && command -v tmux &>/dev/null && [[ -z "${TMUX:-}" ]]; then
+  if [[ "$(tmux ls 2>/dev/null | wc -l)" -eq 0 ]]; then
+    tmux new
+  else
+    tmux ls -F '#{?session_attached,yes,no}' 2>/dev/null | grep -q yes || \
+      tmux attach -t "$(tmux ls -F '#{session_name}' | head -n1)"
+  fi
+fi
