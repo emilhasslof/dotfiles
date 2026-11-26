@@ -5,8 +5,8 @@ Instructions for a Claude Code agent on the **work desktop**. The dotfiles repo
 home machine on 2026-11-26:
 
 - `master` is now the only branch. It is the old `snapshot-work` branch plus the
-  cleanup commits. `master` on GitHub was force-pushed;
-  `snapshot-work` and `snapshot-private` were deleted from GitHub.
+  cleanup commits (GitHub's old `master` was already part of it, so this was a
+  normal fast-forward). `snapshot-work` and `snapshot-private` were deleted from GitHub.
 - The old branches are kept as tags: `archive/master-old`,
   `archive/snapshot-private`, `archive/origin-master`. Don't delete them.
 - Git config is **no longer tracked** (per machine, in `~/.gitconfig`).
