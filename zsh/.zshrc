@@ -4,6 +4,20 @@
 export PATH="$HOME/.local/bin:$PATH"
 [[ -d /opt/homebrew/bin ]] && export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 
+# First editor actually present wins (Arch has no `vi`).
+for _ed in nvim vim vi; do
+  if command -v $_ed &>/dev/null; then
+    export EDITOR=$_ed VISUAL=$_ed SUDO_EDITOR=$_ed
+    break
+  fi
+done
+unset _ed
+
+if command -v bat &>/dev/null; then
+  export BAT_THEME=ansi MANROFFOPT="-c"
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"   # colorized man pages via bat
+fi
+
 # History shared between interactive shells.
 setopt histignorealldups sharehistory
 HISTSIZE=1000
