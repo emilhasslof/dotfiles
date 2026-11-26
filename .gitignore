@@ -6,7 +6,7 @@
 
 # nvim runtime state (plugins live in ~/.local/share/nvim, not here)
 nvim/.config/nvim/.netrwhist
+nvim/.config/nvim/lazy-lock.json
 /git/.config/git
-/nvim/.config/nvim
 
 */herdr-server.log
