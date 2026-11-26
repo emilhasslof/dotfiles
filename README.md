@@ -10,6 +10,7 @@ Each top-level folder is a **Stow package** whose inner tree mirrors `$HOME`:
 | Package    | Links to                          | Contents |
 |------------|-----------------------------------|----------|
 | `bash`     | `~/.bashrc`                        | self-contained shell config (no Omarchy dependency) |
+| `zsh`      | `~/.zshrc`                         | portable Zsh config (primary shell); `~/.zshrc.local` for machine-only bits |
 | `fish`     | `~/.config/fish/{config.fish,fish_plugins}` | fish config, mirrors `bash`; only stowed where fish is installed |
 | `tmux`     | `~/.config/tmux/tmux.conf`         | prefix `C-j`, vi copy, portable clipboard |
 | `starship` | `~/.config/starship.toml`          | prompt |
@@ -52,7 +53,7 @@ package (e.g. `btop/.config/btop/btop.conf`), then `stow btop`.
   [user]
       email = you@company.com
   ```
-- **Machine-only shell tweaks:** create `~/.bashrc.local` (git-ignored); it's
+- **Machine-only shell tweaks:** create `~/.bashrc.local` or `~/.zshrc.local` (git-ignored); it's
   sourced automatically at the end of `.bashrc`.
 - **Machine-only fish tweaks:** create `~/.config/fish/config.local.fish`
   (git-ignored); it's sourced automatically at the end of `config.fish`.
