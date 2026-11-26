@@ -11,14 +11,14 @@ Each top-level folder is a **Stow package** whose inner tree mirrors `$HOME`:
 |------------|-----------------------------------|----------|
 | `bash`     | `~/.bashrc`                        | self-contained shell config (no Omarchy dependency) |
 | `zsh`      | `~/.zshrc`                         | portable Zsh config, completion, history, and tool setup |
-| `tmux`     | `~/.config/tmux/tmux.conf`         | prefix `C-j`, vi copy, portable clipboard |
+| `tmux`     | `~/.config/tmux/tmux.conf`         | prefix `C-j`, vi copy, portable clipboard, Nord status bar, resurrect/continuum |
 | `starship` | `~/.config/starship.toml`          | prompt |
-| `ghostty`  | `~/.config/ghostty/config`         | terminal (GruvboxDark base theme) |
-| `git`      | `~/.config/git/{config,ignore}`    | aliases + identity (override email locally) |
+| `ghostty`  | `~/.config/ghostty/config`         | terminal (Onenord base theme, JetBrainsMono Nerd Font 14) |
 | `bin`      | `~/.local/bin/{pbcopy,pbpaste}`    | clipboard shims (wl-copy/xclip/native) |
 | `nvim`     | `~/.config/nvim/`                  | LazyVim config |
 | `lazygit`  | `~/.config/lazygit/config.yml`     | tab keybindings (`h`/`l`) |
 | `btop`     | `~/.config/btop/btop.conf`         | system monitor (nord theme) |
+| `herdr`    | `~/.config/herdr/config.toml`      | agent workspace manager; nord theme, tmux-matched keys |
 
 ## Install on a new machine
 
@@ -46,11 +46,8 @@ package (e.g. `btop/.config/btop/btop.conf`), then `stow btop`.
 
 ## Per-machine differences
 
-- **Git email at work:** create `~/.config/git/config.local` (git-ignored):
-  ```ini
-  [user]
-      email = you@company.com
-  ```
+- **Git config is not tracked.** Work and home need different identities and
+  settings, so keep git config per machine in `~/.gitconfig`.
 - **Machine-only shell tweaks:** create `~/.bashrc.local` or `~/.zshrc.local`
   (git-ignored); each is sourced automatically at the end of its shell's config.
   Keep work-specific paths, aliases, and token loading there, not in the tracked
@@ -75,6 +72,20 @@ Neither bootstrap nor Stow changes your default login shell.
 
 ## Notes / caveats
 
+- **tmux plugins** are managed by [TPM](https://github.com/tmux-plugins/tpm), which
+  bootstrap does not install. Clone it with
+  `git clone https://github.com/tmux-plugins/tpm ~/.tmux/tpm`, then press
+  `prefix + I` inside tmux. Plugins land in `~/.config/tmux/plugins/` (git-ignored).
+- **Folded links:** when a target folder doesn't exist yet, Stow links the whole folder (e.g.
+  `~/.config/tmux` → the repo), so anything an app writes there lands in the repo.
+  Runtime files are listed in `.gitignore`; check `git status` before committing.
+- **herdr is stowed `--no-folding`** and `bootstrap.sh` pre-creates
+  `~/.config/herdr`. herdr keeps sockets, logs and `session.json` beside
+  `config.toml`; without both guards stow would link the whole directory and
+  herdr would write that runtime state into this git tree.
+- **herdr is not installed by `bootstrap.sh`** (no pacman/apt/brew package) —
+  install it separately; the package only supplies the config. Its keys mirror
+  tmux (prefix `C-j`); validate edits with `herdr config check`.
 - **Ghostty** has no official apt package; on Ubuntu use a community build or
   fall back to kitty. Everything else installs cleanly on both distros.
 - On Ubuntu, `bat`→`batcat` and `fd`→`fdfind`; `bootstrap.sh` adds `~/.local/bin`
